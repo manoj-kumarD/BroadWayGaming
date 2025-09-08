@@ -60,20 +60,18 @@
         let predefinedWin = true;
 
         const messageDiv = document.getElementById('message');
-
-        // -------------------------------
+        
         // Add Game Title on top
         const titleText = new PIXI.Text("Slot Game 🎰", {
             fontSize: 48,
-            fill: 0xffff00, // yellow
+            fill: 0xffff00, 
             fontWeight: "bold",
         });
         titleText.anchor.set(0.5);
         titleText.x = app.screen.width / 2;
-        titleText.y = 40; // slightly below top
+        titleText.y = 40; 
         app.stage.addChild(titleText);
-        // -------------------------------
-
+      
         // Create reels
         for (let i = 0; i < reelCount; i++) {
             const reel = new PIXI.Container();

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Slot Game</title>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: #222;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      margin: 0;
+    }
+    #spinButton {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>Simple Slot Game</h1>
+  <div id="gameContainer"></div>
+  <button id="spinButton">Spin</button>
+  <p id="result"></p>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.2.4/pixi.min.js"></script>
+  <script>
+    const app = new PIXI.Application({
+      width: 300,
+      height: 300,
+      backgroundColor: 0x1099bb
+    });
+    document.getElementById('gameContainer').appendChild(app.view);
+
+    const symbols = ["🍒", "💎", "🔔"];
+    const reels = [];
+    const reelCount = 3;
+    const symbolSize = 80;
+
+    for (let i = 0; i < reelCount; i++) {
+      reels[i] = [];
+      for (let j = 0; j < 3; j++) {
+        const symbol = new PIXI.Text(symbols[Math.floor(Math.random()*symbols.length)], {fontSize: 50});
+        symbol.x = i * symbolSize + 30;
+        symbol.y = j * symbolSize;
+        app.stage.addChild(symbol);
+        reels[i].push(symbol);
+      }
+    }
+
+    const predefinedOutcomes = [
+      [["🍒","🍒","🍒"],["💎","🔔","💎"],["🔔","💎","🔔"]], 
+      [["🍒","💎","🔔"],["💎","🔔","💎"],["🔔","💎","🍒"]]  
+    ];
+
+    let currentOutcome = 0;
+
+    function spin() {
+      const outcome = predefinedOutcomes[currentOutcome];
+      document.getElementById('result').textContent = "";
+
+      reels.forEach((reel, i) => {
+        reel.forEach((symbol, j) => {
+          const startY = symbol.y;
+          let count = 0;
+          const interval = setInterval(() => {
+            symbol.y += 20;
+            if (symbol.y > 300) symbol.y = 0;
+            count++;
+            if (count > 10) {
+              clearInterval(interval);
+              symbol.text = outcome[i][j];
+              symbol.y = j * symbolSize;
+             
+              if (i === reels.length - 1 && j === 1) {
+                checkWin(outcome);
+              }
+            }
+          }, 50 + i * 100); 
+        });
+      });
+
+      currentOutcome = (currentOutcome + 1) % predefinedOutcomes.length;
+    }
+
+    function checkWin(outcome) {
+      const middleRow = outcome.map(reel => reel[1]);
+      const win = middleRow.every(symbol => symbol === middleRow[0]);
+      document.getElementById('result').textContent = win ? "🎉 You Win!" : "Try Again!";
+    }
+
+    document.getElementById('spinButton').addEventListener('click', spin);
+  </script>
+</body>
+</html>
